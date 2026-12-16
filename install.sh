@@ -46,13 +46,6 @@ if [ "$ROOT" = true ]; then
 	_installLatest bat install
 	_installLatest duf install
 	_installLatest tmux install copy-conf
-
-	# todo remove in the future; see also uninstall.sh
-	# remove .bash_completion symlink from previous version
-	if [ "$(readlink -f ~/.bash_completion)" == "$SCRIPTS/bash_completion" ]; then
-		echo 'Removing symlink' ~/.bash_completion "-> $SCRIPTS/bash_completion"
-		rm ~/.bash_completion
-	fi
 else
 	echo "Warning: You are not root. Package installation skipped." >&2
 fi
