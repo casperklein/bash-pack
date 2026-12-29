@@ -13,7 +13,11 @@ fi
 echo "${GREEN}Mapped devices ($MAP_COUNT):$YELLOW"
 if [ "$MAP_COUNT" -gt 0 ]; then
 	echo
-	dmsetup ls --target crypt | column -t
+
+	while read -r CONTAINER INFO; do
+		read -r _ CONTAINER_FILE < <(cryptsetup status "$CONTAINER" | grep -F 'loop:')
+		printf "%s\n" "$CONTAINER_FILE --> /dev/mapper/$CONTAINER ${INFO// }"
+	done < <(dmsetup ls --target crypt) | column -t
 fi
 echo "$RESET"
 
@@ -21,8 +25,7 @@ MOUNT_COUNT=$(mount | grep -c ^/dev/mapper/)
 echo "${GREEN}Mount points ($MOUNT_COUNT):$YELLOW"
 MOUNTS=$(mount | grep ^/dev/mapper/ | awk '{print $1" --> "$3}' | column -t)
 if [ -n "$MOUNTS" ]; then
-	echo
-	echo "$MOUNTS"
+	printf "\n%s\n" "$MOUNTS"
 fi
 echo "$RESET"
 
